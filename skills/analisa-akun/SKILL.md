@@ -18,7 +18,8 @@ Tujuan: dari angka nyata Tebar, tentukan apa yang dipertahankan, dihentikan, dan
 1. `list_accounts`. Lewati akun tanpa statistik (LinkedIn tidak punya) dan akun dengan `media_count` 0.
 2. Per akun: `get_account_insights` (days=14) untuk tren pengikut, views, profile_views.
 3. Per akun: `get_post_performance` (days=30). Hasilnya sangat besar (60-120 ribu karakter per akun TikTok) dan MCP menyimpannya ke file. **Jangan dibaca mentah.** Jalankan:
-   `python3 skills/analisa-akun/rank.py <path file hasil> --top 5`
+   `python3 <folder-skill-ini>/rank.py <path file hasil> --top 5`
+   (`<folder-skill-ini>` = folder tempat SKILL.md ini berada, mis. `~/.claude/skills/analisa-akun`. File `rank.py` harus ada di folder yang sama.)
    Skrip menampilkan median, post teratas dan terbawah menurut kelipatan Tebar (`outlier.multiplier`), median per minggu, dan jam tayang.
 4. Untuk 2 sampai 3 post teratas dan 2 terbawah, baca teks lengkap lewat `list_posts` dengan `account_id` bila perlu, lalu bandingkan: hook, format, topik, durasi.
 5. Tulis laporan (format di bawah) ke `laporan/<tanggal>-<akun>.md`.
