@@ -24,9 +24,15 @@ Tujuan: dari angka nyata Tebar, tentukan apa yang dipertahankan, dihentikan, dan
 5. Tulis laporan (format di bawah) ke `laporan/<tanggal>-<akun>.md`.
 6. Tambahkan 3 sampai 6 baris ke `akun/<nama>/pelajaran.md`: apa yang diuji, hasilnya, dan keyakinan.
 
-## Metrik TikTok yang sudah terverifikasi keluar dari Tebar
-views, likes, comments, shares, saves, follows, average_view_duration, completion_rate, minutes_watched, traffic_sources, `outlier.multiplier`. Tidak ada durasi video, jadi `average_view_duration` sulit dinilai tanpa tahu panjang videonya. Tanyakan ke pemilik atau ambil dari sumber lain.
-Instagram, Facebook, Threads: **belum diverifikasi**. Cek dulu satu panggilan sebelum mengandalkannya.
+## Metrik per platform (terverifikasi dari panggilan nyata, Des 2026)
+- **TikTok:** views, likes, comments, shares, saves, follows, average_view_duration, completion_rate, minutes_watched, traffic_sources.
+- **Instagram (reel):** views, reach, likes, comments, saves, shares, average_view_duration, skip_rate. `follows` dan `profile_views` selalu null, jadi **pertumbuhan pengikut per post tidak bisa dihitung**. Pakai `get_account_insights` untuk tren akun.
+- **Facebook (Page):** views, reach, reactions, post_clicks, average_view_duration. Tidak ada shares, saves, follows, maupun completion atau skip rate. Sinyal kualitasnya paling lemah di antara ketiganya.
+- **Threads:** views, likes, replies, reposts, quotes. Angkanya sangat kecil di akun saat ini (views 0 sampai 8). Setiap post punya `replies` = 1, kemungkinan balasan akun itu sendiri berisi link. **Perlu verifikasi** sebelum dihitung sebagai interaksi.
+- **LinkedIn:** tidak ada statistik. Lewati.
+- Semua platform: tidak ada durasi video, jadi `average_view_duration` sulit dinilai tanpa tahu panjang videonya.
+- Kelipatan Tebar (`outlier.multiplier`) bernilai null untuk post lama yang tidak punya 10 post pembanding. `rank.py` mengeluarkan post itu dari peringkat dan melaporkan jumlahnya.
+- Hasil `get_post_performance` kadang kecil dan langsung tampil di percakapan (Instagram 39 post, Threads), kadang disimpan ke file. Kalau tidak ada file, simpan sendiri JSON-nya ke disk sebelum menjalankan `rank.py`.
 
 ## Format laporan per akun
 1. **Ringkas:** median views, tren median per minggu, pengikut 14 hari, jumlah post yang dianalisa.

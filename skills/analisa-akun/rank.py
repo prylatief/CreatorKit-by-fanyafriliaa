@@ -15,10 +15,18 @@ def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 def metric(p, k):
+    """Nilai metrik, atau None bila platform tidak menyediakannya (beda dari 0)."""
     for m in p.get("metrics", []):
         if m.get("metric") == k:
-            return m.get("value") or 0
-    return 0
+            return m.get("value")
+    return None
+
+def num(p, k):
+    v = metric(p, k)
+    return v if v is not None else 0
+
+def has(posts, k):
+    return any(metric(p, k) is not None for p in posts)
 
 def med(xs):
     return st.median(xs) if xs else 0
@@ -42,18 +50,34 @@ if len(posts) < 20:
 if not posts:
     raise SystemExit(0)
 
-views = [metric(p, "views") for p in posts]
-print(f"Median views {med(views):g} | maks {max(views)} | post tanpa follower baru {sum(1 for p in posts if metric(p,'follows')==0)}/{len(posts)}")
-print(f"Median completion_rate {med([metric(p,'completion_rate') for p in posts]):g}% | median durasi tonton rata-rata {med([metric(p,'average_view_duration') for p in posts]):g}s")
-print(f"Total follows dari post: {sum(metric(p,'follows') for p in posts)}")
+views = [num(p, "views") for p in posts]
+print(f"Median views {med(views):g} | maks {max(views)}")
+avail = [k for k in ("completion_rate","skip_rate","average_view_duration","shares","saves","follows","reactions","post_clicks","replies")
+         if has(posts, k)]
+absent = [k for k in ("completion_rate","skip_rate","shares","saves","follows") if k not in avail]
+for k in avail:
+    vals = [metric(p, k) for p in posts if metric(p, k) is not None]
+    print(f"  {k}: median {med(vals):g}, total {sum(vals):g}, ada di {len(vals)}/{len(posts)} post")
+if absent:
+    print("  Tidak tersedia dari platform ini: " + ", ".join(absent))
+if has(posts, "follows"):
+    print(f"  Post tanpa follower baru: {sum(1 for p in posts if metric(p,'follows')==0)}/{len(posts)}")
 
 def row(p):
     mult = (p.get("outlier") or {}).get("multiplier")
-    return (f"{p['published_at'][:10]} | x{mult if mult is not None else '?'} | views {metric(p,'views')} | "
-            f"comp {metric(p,'completion_rate')}% | avg {metric(p,'average_view_duration')}s | "
-            f"share {metric(p,'shares')} | follow {metric(p,'follows')} | {p.get('text','')[:80]!r}")
+    parts = [f"{p['published_at'][:16]}Z", f"x{mult if mult is not None else '?'}", f"views {num(p,'views')}"]
+    for k, lab in (("completion_rate","comp"),("skip_rate","skip"),("average_view_duration","avg"),
+                   ("shares","share"),("saves","save"),("follows","follow"),("reactions","react")):
+        v = metric(p, k)
+        if v is not None:
+            parts.append(f"{lab} {v}")
+    parts.append(repr(p.get("text","")[:80]))
+    return " | ".join(parts)
 
-ranked = sorted(posts, key=lambda p: -((p.get("outlier") or {}).get("multiplier") or 0))
+withm = [p for p in posts if (p.get("outlier") or {}).get("multiplier") is not None]
+if len(withm) < len(posts):
+    print(f"Catatan: {len(posts)-len(withm)} post tanpa kelipatan (basis tidak ada), dikeluarkan dari peringkat.")
+ranked = sorted(withm, key=lambda p: -p["outlier"]["multiplier"])
 print("\nTERATAS (kelipatan terhadap median 10 post sebelumnya):")
 for p in ranked[:a.top]: print("  " + row(p))
 print("\nTERBAWAH:")
